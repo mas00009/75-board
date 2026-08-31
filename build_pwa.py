@@ -34,6 +34,9 @@ window.API = (function(){
   });
   return a;
 })();
+/* The page asks for google.script.run - that is its one seam to the server.
+   Point it at the shim so every existing call site works untouched. */
+window.google = { script: { run: window.API } };
 </script>
 """ % (repr(EXEC).replace("'", '"'), repr(FNS).replace("'", '"'))
 
