@@ -383,7 +383,6 @@ function today() {
  * =========================================================================== */
 
 var PUBLIC_API = {
-  hardReset: true,
   getBoard: true, join: true, restore: true, logDays: true, saveProfile: true,
   saveMeta: true, setupBoard: true, resetRun: true, wipeBoard: true,
   claimAdmin: true, setAdmin: true, removeMember: true, whoAmI: true
@@ -423,12 +422,3 @@ function whoAmI(token) {
            joinCode: rec.admin ? ((readMeta() || {}).code || '') : null };
 }
 
-
-/** ONE-OFF, removed in the next deploy: clear the board completely so it can be
- *  set up fresh. Guarded by a phrase, because there is no admin to ask. */
-function hardReset(phrase) {
-  if (String(phrase) !== 'START-FRESH-31AUG') throw new Error('no');
-  var p = props(), all = p.getProperties(), n = 0;
-  for (var k in all) { if (k.indexOf('b75:') === 0) { p.deleteProperty(k); n++; } }
-  return { cleared: n };
-}
