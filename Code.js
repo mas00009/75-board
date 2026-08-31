@@ -98,7 +98,8 @@ function readBoard() {
     if (k.indexOf(USER) !== 0) continue;
     try {
       var rec = JSON.parse(all[k]);
-      members.push({ id: rec.pid, name: rec.name, kg: rec.kg, u: rec.u, admin: !!rec.admin, log: rec.log || {} });
+      members.push({ id: rec.pid, name: rec.name, kg: rec.kg, u: rec.u, admin: !!rec.admin,
+                      log: rec.log || {}, amt: rec.amt || {} });
     } catch (err) { /* one bad row must not take the board down */ }
   }
   return { team: meta.team, start: meta.start, members: members };
@@ -174,7 +175,7 @@ function restore(token) {
   return { token: token, pid: JSON.parse(raw).pid, board: readBoard() };
 }
 
-function logDays(token, days) {
+function logDays(token, days, amounts) {
   var key = keyFor(token);
   var lock = LockService.getScriptLock();
   lock.waitLock(15000);
@@ -186,6 +187,16 @@ function logDays(token, days) {
       var row = String(days[iso]);
       if (!ROW.test(row)) continue;
       if (row === '000000000') delete rec.log[iso]; else rec.log[iso] = row;
+    }
+    if (amounts) {
+      if (!rec.amt) rec.amt = {};
+      for (var d2 in amounts) {
+        if (!DAY.test(d2)) continue;
+        var a = amounts[d2] || {};
+        var keep = {};
+        if (isFinite(a.p) && a.p > 0) keep.p = Math.min(1000, Math.round(Number(a.p)));
+        if (keep.p === undefined) delete rec.amt[d2]; else rec.amt[d2] = keep;
+      }
     }
     p.setProperty(key, JSON.stringify(rec));
   } finally { lock.releaseLock(); }
@@ -372,6 +383,7 @@ function today() {
  * =========================================================================== */
 
 var PUBLIC_API = {
+  hardReset: true,
   getBoard: true, join: true, restore: true, logDays: true, saveProfile: true,
   saveMeta: true, setupBoard: true, resetRun: true, wipeBoard: true,
   claimAdmin: true, setAdmin: true, removeMember: true, whoAmI: true
@@ -409,4 +421,14 @@ function whoAmI(token) {
   var rec = JSON.parse(raw);
   return { pid: rec.pid, name: rec.name, admin: !!rec.admin,
            joinCode: rec.admin ? ((readMeta() || {}).code || '') : null };
+}
+
+
+/** ONE-OFF, removed in the next deploy: clear the board completely so it can be
+ *  set up fresh. Guarded by a phrase, because there is no admin to ask. */
+function hardReset(phrase) {
+  if (String(phrase) !== 'START-FRESH-31AUG') throw new Error('no');
+  var p = props(), all = p.getProperties(), n = 0;
+  for (var k in all) { if (k.indexOf('b75:') === 0) { p.deleteProperty(k); n++; } }
+  return { cleared: n };
 }

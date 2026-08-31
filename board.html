@@ -103,6 +103,13 @@ h1,h2,h3{font-family:"Archivo",-apple-system,sans-serif;font-variation-settings:
 .hspec{display:block;font-family:"IBM Plex Mono",monospace;font-size:10.5px;letter-spacing:.04em;color:var(--dim);margin-top:2px}
 .hrow.done .hspec{color:var(--acc-ink)}
 .pips{flex:none;display:flex;gap:4px}
+.mbar{display:block;height:5px;border-radius:3px;background:var(--sunk);overflow:hidden;margin-top:7px;max-width:190px}
+.mbar i{display:block;height:100%;background:var(--acc);border-radius:3px;transition:width .18s ease}
+.steps{flex:none;display:flex;gap:7px}
+.stp{width:36px;height:36px;border-radius:9px;border:1.5px solid var(--line);background:var(--bg);font-size:19px;
+  font-weight:600;line-height:1;display:grid;place-items:center;color:var(--ink)}
+.stp:disabled{opacity:.35}
+.hrow.meter{cursor:default}
 .pip{width:9px;height:20px;border-radius:2px;background:var(--sunk)}
 .pip.on{background:var(--acc)}
 .hidx{flex:none;font-size:10.5px;letter-spacing:.03em;color:var(--dim);min-width:26px;text-align:right}
@@ -315,6 +322,14 @@ function weekLetter(iso){ return ["S","M","T","W","T","F","S"][parseISO(iso).get
 
 /* ---------------- log access ---------------- */
 function logAt(m, iso){ return (m && m.log && m.log[iso]) || EMPTY; }
+function amtAt(m, iso){ return (m && m.amt && m.amt[iso]) || {}; }
+function proteinTarget(m){ return m && m.kg ? Math.round(m.kg) : 0; }
+function setAmt(m, iso, k, v){
+  if (!m.amt) m.amt = {};
+  var cur = m.amt[iso] || {};
+  if (v > 0) cur[k] = v; else delete cur[k];
+  if (cur.p === undefined) delete m.amt[iso]; else m.amt[iso] = cur;
+}
 function valAt(m, iso, i){ return +logAt(m, iso).charAt(i) || 0; }
 function habDone(i, v){ return v >= (HABITS[i].max || 1); }
 function scoreOf(str){
@@ -374,7 +389,7 @@ function proteinSpec(m){
 }
 
 /* ============ sync: one record per person, the server serialises the writes ============ */
-var saving = false, timer = null, pendingDays = {};
+var saving = false, timer = null, pendingDays = {}, pendingAmts = {};
 
 function hasPending(){ for (var k in pendingDays) return true; return false; }
 function server(){ return (typeof google !== "undefined" && google.script && google.script.run) || null; }
@@ -406,7 +421,7 @@ function flush(){
       for (var k in batch) if (!(k in pendingDays)) pendingDays[k] = batch[k];
       setStatus("idle"); schedule(5000);
     })
-    .logDays(TOKEN, batch);
+    .logDays(TOKEN, batch, pendingAmts);
 }
 
 /* Pull in everyone else's ticks - never while this phone has something unsent. */
@@ -506,6 +521,7 @@ function todayView(m){
   h += '<div class="card habits">';
   for (var i = 0; i < N; i++){
     var v = valAt(m, sel, i), done = habDone(i, v), H = HABITS[i];
+    if (i === 1 || (i === 2 && proteinTarget(m))){ h += meterRow(m, sel, i, editable); continue; }
     var spec = H.k === "protein" ? proteinSpec(m) : H.s;
     h += '<button class="hrow' + (done ? " done" : "") + '" data-a="toggle" data-i="' + i + '" data-d="' + sel + '"'
       + ' aria-pressed="' + (done ? "true" : "false") + '"' + (editable ? "" : " disabled") + ">"
@@ -536,6 +552,29 @@ function streakChip(m, i){
   if (n < 2) return '<span class="hidx"></span>';
   return '<span class="hidx mono' + (n >= 7 ? " hot" : "") + '">' + n + "d</span>";
 }
+/* A row you top up through the day rather than tick once. */
+function meterRow(m, iso, i, editable){
+  var water = i === 1, tgt, now, unit, step, label;
+  if (water){
+    now = valAt(m, iso, 1); tgt = 3; unit = "L"; step = 1; label = "Water";
+  } else {
+    now = +amtAt(m, iso).p || 0; tgt = proteinTarget(m); unit = "g"; step = 10; label = "Protein";
+  }
+  var done = now >= tgt, f = tgt ? Math.min(1, now / tgt) : 0;
+  var hi = water ? "" : " \u2013 " + Math.round(m.kg * 1.5);
+  return '<div class="hrow meter' + (done ? " done" : "") + '">'
+    + '<span class="hbox">' + TICK + "</span>"
+    + '<span class="hbody"><span class="hname">' + label + "</span>"
+    + '<span class="hspec">' + now + " of " + tgt + hi + " " + unit + "</span>"
+    + '<span class="mbar"><i style="width:' + Math.round(f * 100) + '%"></i></span></span>'
+    + '<span class="steps">'
+    + '<button class="stp" data-a="amt" data-i="' + i + '" data-d="' + (-step) + '" data-day="' + iso + '"'
+    + (editable && now > 0 ? "" : " disabled") + ' aria-label="less">\u2212</button>'
+    + '<button class="stp" data-a="amt" data-i="' + i + '" data-d="' + step + '" data-day="' + iso + '"'
+    + (editable ? "" : " disabled") + ' aria-label="more">+</button>'
+    + "</span></div>";
+}
+
 function pipsHTML(v, max){
   var h = '<span class="pips">';
   for (var i = 0; i < max; i++) h += '<i class="pip' + (i < v ? " on" : "") + '"></i>';
@@ -885,6 +924,22 @@ document.addEventListener("click", function(e){
     pendingDays[d] = logAt(m, d);
     schedule();
     touch(el, m, d, i);
+  }
+  else if (a === "amt"){
+    var mm = me(); if (!mm) return;
+    var ii = +el.getAttribute("data-i"), dd = +el.getAttribute("data-d"), day = el.getAttribute("data-day");
+    if (ii === 1){
+      var nv2 = clamp(valAt(mm, day, 1) + dd, 0, 3);
+      setVal(mm, day, 1, nv2);
+    } else {
+      var g = clamp((+amtAt(mm, day).p || 0) + dd, 0, 1000);
+      setAmt(mm, day, "p", g);
+      setVal(mm, day, 2, g >= proteinTarget(mm) && proteinTarget(mm) ? 1 : 0);
+    }
+    pendingDays[day] = logAt(mm, day);
+    pendingAmts[day] = amtAt(mm, day);
+    schedule();
+    render();
   }
   else if (a === "hint"){ ui.hint = false; ui.showLink = false; put("localStorage", K_HINT, "1"); render(); }
   else if (a === "sheet"){ ui.sheet = el.getAttribute("data-s"); render(); }
