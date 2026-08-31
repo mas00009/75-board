@@ -1,0 +1,1032 @@
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..125,400..900&family=IBM+Plex+Mono:wght@400;500;600&family=Public+Sans:wght@400;500;600;700&display=swap">
+<style id="app-css">
+:root{
+  --bg:#E8EBE5; --surf:#F6F8F3; --sunk:#DADFD7; --ink:#13201D; --mid:#4E5C57; --dim:#7A8781;
+  --line:#C6CEC5; --line-soft:#D6DCD4;
+  --acc:#DB971F; --acc-rgb:219,151,31; --acc-ink:#8A5A08; --acc-on:#20180A;
+  --miss:#A9452B; --miss-rgb:169,69,43;
+  --shadow:0 1px 2px rgba(19,32,29,.06), 0 6px 20px -12px rgba(19,32,29,.28);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0B1614; --surf:#131F1C; --sunk:#1D2A27; --ink:#E5ECE7; --mid:#9BAAA4; --dim:#77857F;
+    --line:#25332F; --line-soft:#1E2C28;
+    --acc:#EFB247; --acc-rgb:239,178,71; --acc-ink:#F0BA5D; --acc-on:#171104;
+    --miss:#D4674A; --miss-rgb:212,103,74;
+    --shadow:0 1px 2px rgba(0,0,0,.4), 0 8px 24px -14px rgba(0,0,0,.8);
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0B1614; --surf:#131F1C; --sunk:#1D2A27; --ink:#E5ECE7; --mid:#9BAAA4; --dim:#77857F;
+  --line:#25332F; --line-soft:#1E2C28;
+  --acc:#EFB247; --acc-rgb:239,178,71; --acc-ink:#F0BA5D; --acc-on:#171104;
+  --miss:#D4674A; --miss-rgb:212,103,74;
+  --shadow:0 1px 2px rgba(0,0,0,.4), 0 8px 24px -14px rgba(0,0,0,.8);
+}
+
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{
+  margin:0; background:var(--bg); color:var(--ink);
+  font-family:"Public Sans",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+  font-size:16px; line-height:1.45; -webkit-font-smoothing:antialiased;
+  overscroll-behavior-y:none;
+}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
+input,select{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px;border-radius:3px}
+
+.mono{font-family:"IBM Plex Mono",ui-monospace,SFMono-Regular,Menlo,monospace;font-variant-numeric:tabular-nums}
+.lbl{font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:10px;font-weight:500;letter-spacing:.14em;text-transform:uppercase;color:var(--dim)}
+.num{font-family:"Archivo",-apple-system,sans-serif;font-variation-settings:"wdth" 118,"wght" 800;font-variant-numeric:tabular-nums;letter-spacing:-.01em;line-height:.9}
+h1,h2,h3{font-family:"Archivo",-apple-system,sans-serif;font-variation-settings:"wdth" 100,"wght" 700;margin:0;text-wrap:balance;letter-spacing:-.01em}
+
+/* ---------- layout ---------- */
+.wrap{max-width:600px;margin:0 auto;padding:0 16px}
+.app{padding-bottom:calc(78px + env(safe-area-inset-bottom,0px))}
+
+/* ---------- scoreboard header ---------- */
+.board{padding:18px 16px 14px;background:var(--surf);border-bottom:1px solid var(--line-soft);position:relative}
+.board-in{max-width:600px;margin:0 auto}
+.board-top{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
+.board-team{font-family:"IBM Plex Mono",monospace;font-size:10px;font-weight:600;letter-spacing:.16em;text-transform:uppercase;color:var(--mid);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pill{font-family:"IBM Plex Mono",monospace;font-size:9.5px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;padding:3px 7px;border-radius:100px;border:1px solid var(--line);color:var(--dim);white-space:nowrap;flex:none}
+.pill.on{color:var(--acc-ink);border-color:rgba(var(--acc-rgb),.5)}
+.pill.warn{color:var(--miss);border-color:rgba(var(--miss-rgb),.45)}
+
+.daybar{display:flex;align-items:flex-end;gap:10px;margin-top:6px}
+.daybig{font-size:52px}
+.dayof{font-family:"Archivo",sans-serif;font-variation-settings:"wdth" 110,"wght" 600;font-size:18px;color:var(--dim);padding-bottom:6px}
+.daymeta{margin-left:auto;text-align:right;padding-bottom:5px}
+.daymeta b{font-family:"Archivo",sans-serif;font-variation-settings:"wdth" 110,"wght" 700;font-size:19px;font-variant-numeric:tabular-nums}
+
+.track{display:grid;grid-template-columns:repeat(25,1fr);gap:2.5px;margin-top:14px}
+.cell{aspect-ratio:1;border-radius:1.5px;background:var(--sunk)}
+.cell.fut{opacity:.55}
+.cell.now{box-shadow:inset 0 0 0 1.5px var(--ink)}
+
+/* ---------- cards ---------- */
+.card{background:var(--surf);border:1px solid var(--line-soft);border-radius:10px;box-shadow:var(--shadow)}
+.sect{margin-top:22px}
+.sect-h{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:9px}
+.sect-h h2{font-size:13px;font-variation-settings:"wdth" 100,"wght" 700;letter-spacing:.02em}
+
+/* ---------- day strip ---------- */
+.strip{display:flex;gap:6px;overflow-x:auto;margin:0 -16px;padding:16px 16px 2px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.strip::-webkit-scrollbar{display:none}
+.strip-in{display:flex;gap:6px;margin:0 auto}
+.dayb{flex:none;width:46px;padding:7px 0 8px;border-radius:8px;border:1px solid var(--line-soft);background:var(--surf);text-align:center;display:flex;flex-direction:column;align-items:center;gap:5px}
+.dayb .dw{font-family:"IBM Plex Mono",monospace;font-size:9px;letter-spacing:.1em;text-transform:uppercase;color:var(--dim)}
+.dayb .dd{font-family:"Archivo",sans-serif;font-variation-settings:"wdth" 110,"wght" 700;font-size:16px;font-variant-numeric:tabular-nums;line-height:1}
+.dayb .dq{width:20px;height:4px;border-radius:2px;background:var(--sunk);overflow:hidden;position:relative}
+.dayb .dq i{position:absolute;inset:0 auto 0 0;background:var(--acc);display:block}
+.dayb.sel{border-color:var(--ink);background:var(--ink);color:var(--bg)}
+.dayb.sel .dw{color:rgba(255,255,255,.55)}
+:root[data-theme="dark"] .dayb.sel .dw,:root:not([data-theme="light"]) .dayb.sel .dw{color:rgba(0,0,0,.5)}
+.dayb.sel .dq{background:rgba(128,128,128,.45)}
+
+/* ---------- habit rows ---------- */
+.habits{display:flex;flex-direction:column}
+.hrow{display:flex;align-items:center;gap:13px;width:100%;text-align:left;padding:13px 14px;border-bottom:1px solid var(--line-soft);min-height:62px}
+.hrow:last-child{border-bottom:0}
+.hrow[disabled]{cursor:default}
+.hrow[disabled] .hbox{opacity:.5}
+.hbox{flex:none;width:26px;height:26px;border-radius:5px;border:1.5px solid var(--line);background:var(--bg);display:grid;place-items:center;transition:background .13s ease,border-color .13s ease}
+.hbox svg{width:15px;height:15px;stroke:var(--acc-on);stroke-width:2.6;fill:none;stroke-linecap:round;stroke-linejoin:round;opacity:0;transform:scale(.6);transition:opacity .13s ease,transform .16s cubic-bezier(.3,1.5,.5,1)}
+.hrow.done .hbox{background:var(--acc);border-color:var(--acc)}
+.hrow.done .hbox svg{opacity:1;transform:scale(1)}
+.hbody{display:block;flex:1;min-width:0}
+.hname{display:block;font-weight:600;font-size:15.5px;letter-spacing:-.005em}
+.hrow.done .hname{color:var(--mid)}
+.hspec{display:block;font-family:"IBM Plex Mono",monospace;font-size:10.5px;letter-spacing:.04em;color:var(--dim);margin-top:2px}
+.hrow.done .hspec{color:var(--acc-ink)}
+.pips{flex:none;display:flex;gap:4px}
+.pip{width:9px;height:20px;border-radius:2px;background:var(--sunk)}
+.pip.on{background:var(--acc)}
+.hidx{flex:none;font-size:10.5px;letter-spacing:.03em;color:var(--dim);min-width:26px;text-align:right}
+.hidx.hot{color:var(--acc-ink)}
+
+/* ---------- stats ---------- */
+.stats{display:grid;grid-template-columns:repeat(3,1fr)}
+.stat{padding:14px 12px;border-right:1px solid var(--line-soft)}
+.stat:last-child{border-right:0}
+.stat .v{font-family:"Archivo",sans-serif;font-variation-settings:"wdth" 115,"wght" 800;font-size:30px;font-variant-numeric:tabular-nums;line-height:1;display:flex;align-items:baseline;gap:2px}
+.stat .v s{text-decoration:none;font-size:14px;font-variation-settings:"wdth" 100,"wght" 600;color:var(--dim)}
+.stat .lbl{margin-top:7px;letter-spacing:.1em;white-space:nowrap}
+
+/* ---------- big grid ---------- */
+.grid75{display:grid;grid-template-columns:repeat(10,1fr);gap:5px;padding:14px}
+.gcell{aspect-ratio:1;border-radius:4px;background:var(--sunk);display:grid;place-items:center;font-family:"IBM Plex Mono",monospace;font-size:10px;font-weight:500;color:var(--dim);position:relative}
+.gcell.fut{opacity:.5}
+.gcell.now{box-shadow:inset 0 0 0 1.5px var(--ink)}
+.gcell.full{color:var(--acc-on);font-weight:600}
+
+/* ---------- habit bars ---------- */
+.bars{padding:6px 14px 14px}
+.bar{display:flex;align-items:center;gap:10px;padding:7px 0}
+.bar .bn{flex:1;min-width:0;font-size:13.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bar .bt{flex:none;width:88px;height:7px;border-radius:4px;background:var(--sunk);overflow:hidden}
+.bar .bt i{display:block;height:100%;background:var(--acc);border-radius:4px}
+.bar .bv{flex:none;width:44px;text-align:right;font-family:"IBM Plex Mono",monospace;font-size:11px;font-variant-numeric:tabular-nums;color:var(--mid)}
+.bar.weak .bn{color:var(--miss)}
+.bar.weak .bt i{background:var(--miss)}
+
+/* ---------- team ---------- */
+.mrow{display:flex;gap:12px;align-items:flex-start;width:100%;text-align:left;padding:14px;border-bottom:1px solid var(--line-soft)}
+.mrow:last-child{border-bottom:0}
+.rank{flex:none;font-family:"IBM Plex Mono",monospace;font-size:11px;font-weight:600;color:var(--dim);padding-top:3px;width:16px}
+.mbody{display:block;flex:1;min-width:0}
+.mtop{display:flex;align-items:baseline;gap:8px}
+.mname{flex:0 1 auto;min-width:0;font-weight:700;font-size:15px;letter-spacing:-.01em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.you{flex:none;align-self:center;font-family:"IBM Plex Mono",monospace;font-size:9px;letter-spacing:.1em;text-transform:uppercase;color:var(--acc-ink);border:1px solid rgba(var(--acc-rgb),.45);border-radius:3px;padding:1px 4px}
+.mstat{margin-left:auto;font-family:"IBM Plex Mono",monospace;font-size:11px;font-variant-numeric:tabular-nums;color:var(--mid);flex:none}
+.dots{display:flex;gap:3.5px;margin-top:8px}
+.dot{width:100%;max-width:16px;height:7px;border-radius:2px;background:var(--sunk)}
+.dot.on{background:var(--acc)}
+.mini{display:grid;grid-template-columns:repeat(75,1fr);gap:1px;height:11px;margin-top:8px}
+.mini i{border-radius:.5px;background:var(--sunk)}
+.mini i.fut{opacity:.45}
+.msub{display:block;font-family:"IBM Plex Mono",monospace;font-size:10px;letter-spacing:.03em;color:var(--dim);margin-top:7px}
+
+/* ---------- tabbar ---------- */
+.tabs{position:fixed;left:0;right:0;bottom:0;z-index:40;background:var(--surf);background:color-mix(in srgb,var(--surf) 88%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px)}
+.tabs-in{max-width:600px;margin:0 auto;display:grid;grid-template-columns:repeat(3,1fr)}
+.tab{padding:11px 0 12px;display:flex;flex-direction:column;align-items:center;gap:5px;color:var(--dim)}
+.tab.on{color:var(--ink)}
+.tab .ti{width:19px;height:19px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.tab .tl{font-family:"IBM Plex Mono",monospace;font-size:9.5px;font-weight:600;letter-spacing:.1em;text-transform:uppercase}
+.tab.on .tl{color:var(--acc-ink)}
+
+/* ---------- forms / setup ---------- */
+.center{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;justify-content:center;padding:32px 16px calc(40px + env(safe-area-inset-bottom,0px))}
+.center .in{max-width:440px;margin:0 auto;width:100%}
+.hero-num{font-size:64px;color:var(--acc-ink);margin-bottom:2px}
+.lede{color:var(--mid);font-size:15px;margin:10px 0 26px;max-width:38ch}
+.field{margin-bottom:14px}
+.field label{display:block;margin-bottom:6px}
+.field input,.field select{width:100%;padding:12px 13px;border-radius:8px;border:1px solid var(--line);background:var(--surf);font-size:16px;font-family:inherit}
+.field input:focus,.field select:focus{outline:none;border-color:var(--acc);box-shadow:0 0 0 3px rgba(var(--acc-rgb),.16)}
+.two{display:flex;gap:10px}
+.two .field{flex:1}
+.two .field.narrow{flex:0 0 96px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;width:100%;padding:14px 18px;border-radius:8px;background:var(--ink);color:var(--bg);font-weight:700;font-size:15px;letter-spacing:-.005em}
+.btn.ghost{background:transparent;color:var(--mid);border:1px solid var(--line);font-weight:600}
+.btn.sm{width:auto;padding:9px 14px;font-size:13px}
+.btn.danger-btn{background:var(--miss);color:#fff}
+.hint{font-size:12.5px;color:var(--dim);margin-top:12px;line-height:1.5}
+
+.people{display:flex;flex-direction:column;gap:8px;margin-bottom:18px}
+.person{display:flex;align-items:center;gap:12px;width:100%;padding:13px 14px;border-radius:9px;border:1px solid var(--line-soft);background:var(--surf);text-align:left}
+.av{flex:none;width:34px;height:34px;border-radius:8px;background:var(--sunk);display:grid;place-items:center;font-family:"Archivo",sans-serif;font-variation-settings:"wdth" 105,"wght" 700;font-size:13px;color:var(--mid)}
+.person .pn{font-weight:600;font-size:15px}
+.person .pd{margin-left:auto;font-family:"IBM Plex Mono",monospace;font-size:10.5px;color:var(--dim)}
+
+.note{display:flex;gap:11px;align-items:flex-start;padding:12px 13px;border-radius:9px;border:1px solid var(--line-soft);background:var(--surf);font-size:13px;color:var(--mid);line-height:1.5}
+.note.alert{border-color:rgba(var(--miss-rgb),.4);color:var(--ink)}
+.note b{color:var(--ink);font-weight:600}
+.note button{margin-left:auto;flex:none;color:var(--dim);font-size:18px;line-height:1;padding:0 2px}
+
+.sheet{position:fixed;inset:0;z-index:60;background:var(--bg);overflow-y:auto;padding:20px 16px calc(30px + env(safe-area-inset-bottom,0px))}
+.sheet-in{max-width:600px;margin:0 auto}
+.sheet-h{display:flex;align-items:center;gap:12px;margin-bottom:20px}
+.sheet-h h2{font-size:19px;flex:1}
+.x{width:34px;height:34px;border-radius:8px;border:1px solid var(--line);display:grid;place-items:center;color:var(--mid);flex:none}
+
+.rowlink{display:flex;align-items:center;gap:10px;width:100%;padding:14px;border-bottom:1px solid var(--line-soft);text-align:left;font-size:15px}
+.rowlink:last-child{border-bottom:0}
+.rowlink .rv{margin-left:auto;font-family:"IBM Plex Mono",monospace;font-size:12px;color:var(--dim)}
+.danger{color:var(--miss)}
+
+@media (prefers-reduced-motion: reduce){*{animation:none !important;transition:none !important}}
+@media (min-width:520px){ .daybig{font-size:60px} .grid75{grid-template-columns:repeat(15,1fr)} }
+
+.back{display:block;flex:none;font-family:"IBM Plex Mono",monospace;font-size:10px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--dim);text-decoration:none;margin-bottom:12px}
+.board-top .back{margin:0 8px 0 0}
+.back:hover,.back:focus-visible{color:var(--acc-ink)}
+.tabs{padding-bottom:max(env(safe-area-inset-bottom,0px),4px)}
+</style>
+<div id="root"></div>
+<script type="application/json" id="app-state">__PAYLOAD__</script>
+<script id="app-js">
+(function(){
+"use strict";
+
+var LEN = 75;
+var HABITS = [
+  {k:"move",    n:"Exercise",          s:"45 minute session"},
+  {k:"water",   n:"Water",             s:"3 litres",            max:3},
+  {k:"protein", n:"Protein",           s:"1\u20131.5 g per kg"},
+  {k:"read",    n:"Read",              s:"20 minutes"},
+  {k:"journal", n:"Journal",           s:"5 minutes"},
+  {k:"booze",   n:"No alcohol",        s:"Zero drinks"},
+  {k:"sugar",   n:"No sugar or junk",  s:"Nothing processed"},
+  {k:"steps",   n:"Steps",             s:"10,000"},
+  {k:"fast",    n:"Fast 16:8",         s:"8 hour eating window"}
+];
+var N = HABITS.length;
+var EMPTY = new Array(N + 1).join("0");
+
+var K_TAB = "b75.tab", K_DATE = "b75.date", K_HINT = "b75.hint", K_TOK = "b75.token", K_PID = "b75.pid";
+
+function store(s){ try { return window[s]; } catch (e) { return null; } }
+function get(s, k){ try { var o = store(s); return o ? o.getItem(k) : null; } catch (e) { return null; } }
+function put(s, k, v){ try { var o = store(s); if (o) o.setItem(k, v); } catch (e) {} }
+function drop(s, k){ try { var o = store(s); if (o) o.removeItem(k); } catch (e) {} }
+
+/* The board is served by Code.js. Who you are is whatever token this device
+   holds: the server issued it when you joined, and it is also your recovery
+   code. Reads only ever expose the public id, so seeing the board never tells
+   anyone how to write your row. */
+var BOOT = {};
+try { BOOT = JSON.parse(document.getElementById("app-state").textContent) || {}; } catch (e) { BOOT = {}; }
+/* The link wins over storage: this sandbox iframe's origin moves between
+   sessions, so localStorage here is a convenience, never the source of truth. */
+var TOKEN = (BOOT.me && BOOT.me.token) || get("localStorage", K_TOK) || "";
+var ME = (BOOT.me && BOOT.me.pid) || get("localStorage", K_PID) || "";
+if (BOOT.me){ put("localStorage", K_TOK, TOKEN); put("localStorage", K_PID, ME); }
+
+function myLink(){ return TOKEN ? (BOOT.phone || "") + "?t=" + encodeURIComponent(TOKEN) : ""; }
+function inviteLink(){ return BOOT.joinCode ? (BOOT.phone || "") + "?join=" + encodeURIComponent(BOOT.joinCode) : ""; }
+var WALL = BOOT.wall || "";
+var state = BOOT.board || null;
+
+function remember(r){
+  ui.showLink = true;
+  TOKEN = r.token; ME = r.pid;
+  put("localStorage", K_TOK, TOKEN);
+  put("localStorage", K_PID, ME);
+}
+
+var ui = {
+  tab: get("sessionStorage", K_TAB) || "today",
+  date: get("sessionStorage", K_DATE) || null,
+  sheet: null,
+  status: "idle",
+  offline: false,
+  resetErr: false,
+  handoff: null,
+  presetCode: "",
+  showLink: false,
+  copied: false,
+  confirmRemove: null,
+  hint: get("localStorage", K_HINT) !== "1",
+  err: ""
+};
+
+function nextMonday(){
+  var d = new Date();
+  d.setDate(d.getDate() + ((8 - d.getDay()) % 7));
+  return isoOf(d);
+}
+
+function backLink(){
+  return WALL ? '<a class="back" href="' + esc(WALL) + '" target="_top">Wall \u2197</a>' : "";
+}
+
+/* ---------------- small helpers ---------------- */
+function esc(s){ return String(s == null ? "" : s).replace(/[&<>"']/g, function(c){
+  return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
+function pad(n){ return n < 10 ? "0" + n : "" + n; }
+function clamp(v, a, b){ return v < a ? a : (v > b ? b : v); }
+function uid(){ return "m" + Math.random().toString(36).slice(2, 9) + Date.now().toString(36).slice(-4); }
+function initials(name){
+  var p = String(name || "").trim().split(/\s+/).filter(Boolean);
+  if (!p.length) return "?";
+  return (p[0][0] + (p.length > 1 ? p[p.length - 1][0] : "")).toUpperCase();
+}
+
+/* ---------------- dates ---------------- */
+function isoOf(d){ return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate()); }
+function todayISO(){ return isoOf(new Date()); }
+function parseISO(s){ var p = String(s).split("-"); return new Date(+p[0], +p[1] - 1, +p[2], 12, 0, 0); }
+function addDays(s, n){ var d = parseISO(s); d.setDate(d.getDate() + n); return isoOf(d); }
+function dayNum(iso){ return Math.round((parseISO(iso) - parseISO(state.start)) / 86400000) + 1; }
+function dateOf(n){ return addDays(state.start, n - 1); }
+function todayNum(){ return dayNum(todayISO()); }
+function fmtDay(iso){
+  var d = parseISO(iso);
+  var W = ["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"];
+  var M = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+  return W[d.getDay()] + " " + d.getDate() + " " + M[d.getMonth()];
+}
+function weekLetter(iso){ return ["S","M","T","W","T","F","S"][parseISO(iso).getDay()]; }
+
+/* ---------------- log access ---------------- */
+function logAt(m, iso){ return (m && m.log && m.log[iso]) || EMPTY; }
+function valAt(m, iso, i){ return +logAt(m, iso).charAt(i) || 0; }
+function habDone(i, v){ return v >= (HABITS[i].max || 1); }
+function scoreOf(str){
+  var c = 0;
+  for (var i = 0; i < N; i++) if (habDone(i, +str.charAt(i) || 0)) c++;
+  return c;
+}
+function setVal(m, iso, i, v){
+  var a = logAt(m, iso).split("");
+  a[i] = String(v);
+  var t = a.join("");
+  if (!m.log) m.log = {};
+  if (t === EMPTY) delete m.log[iso]; else m.log[iso] = t;
+}
+function elapsed(){ return clamp(todayNum(), 0, LEN); }
+
+function memberById(id){
+  if (!state) return null;
+  for (var i = 0; i < state.members.length; i++) if (state.members[i].id === id) return state.members[i];
+  return null;
+}
+function me(){ return memberById(ME); }
+function amAdmin(){ var m = me(); return !!(m && m.admin); }
+
+/* ---------------- derived stats ---------------- */
+function statsFor(m){
+  var e = elapsed(), perfect = 0, checks = 0;
+  var per = new Array(N); for (var i = 0; i < N; i++) per[i] = 0;
+  for (var d = 1; d <= e; d++){
+    var s = logAt(m, dateOf(d)), sc = scoreOf(s);
+    if (sc === N) perfect++;
+    checks += sc;
+    for (var j = 0; j < N; j++) if (habDone(j, +s.charAt(j) || 0)) per[j]++;
+  }
+  return { days: e, perfect: perfect, checks: checks, per: per,
+           pct: e ? Math.round(checks / (e * N) * 100) : 0, streak: streakFor(m) };
+}
+function streakFor(m){
+  var d = clamp(todayNum(), 0, LEN);
+  if (d < 1) return 0;
+  if (scoreOf(logAt(m, dateOf(d))) < N) d--;
+  var n = 0;
+  while (d >= 1 && scoreOf(logAt(m, dateOf(d))) === N){ n++; d--; }
+  return n;
+}
+function habitStreak(m, i){
+  var d = clamp(todayNum(), 0, LEN);
+  if (d < 1) return 0;
+  if (!habDone(i, valAt(m, dateOf(d), i))) d--;
+  var n = 0;
+  while (d >= 1 && habDone(i, valAt(m, dateOf(d), i))){ n++; d--; }
+  return n;
+}
+function proteinSpec(m){
+  if (!m || !m.kg) return "1–1.5 g per kg · add your weight";
+  return Math.round(m.kg) + "–" + Math.round(m.kg * 1.5) + " g today";
+}
+
+/* ============ sync: one record per person, the server serialises the writes ============ */
+var saving = false, timer = null, pendingDays = {};
+
+function hasPending(){ for (var k in pendingDays) return true; return false; }
+function server(){ return (typeof google !== "undefined" && google.script && google.script.run) || null; }
+
+function setStatus(s){ ui.status = s; var el = document.getElementById("syncpill"); if (el) el.outerHTML = statusPill(); }
+function statusPill(){
+  if (ui.status === "saving") return '<span class="pill on" id="syncpill">Saving\u2026</span>';
+  if (ui.offline)             return '<span class="pill warn" id="syncpill">Reconnecting</span>';
+  if (hasPending())           return '<span class="pill on" id="syncpill">Unsaved</span>';
+  return '<span class="pill" id="syncpill">Synced</span>';
+}
+function schedule(ms){ clearTimeout(timer); timer = setTimeout(flush, ms == null ? 900 : ms); }
+
+function flush(){
+  var api = server();
+  if (saving || !hasPending()) return;
+  if (!api){ ui.offline = true; setStatus("idle"); return; }
+  var batch = pendingDays;
+  pendingDays = {};
+  saving = true;
+  setStatus("saving");
+  api.withSuccessHandler(function(){
+      saving = false; ui.offline = false;
+      setStatus(hasPending() ? "idle" : "saved");
+      if (hasPending()) schedule(300);
+    })
+    .withFailureHandler(function(){
+      saving = false; ui.offline = true;
+      for (var k in batch) if (!(k in pendingDays)) pendingDays[k] = batch[k];
+      setStatus("idle"); schedule(5000);
+    })
+    .logDays(TOKEN, batch);
+}
+
+/* Pull in everyone else's ticks - never while this phone has something unsent. */
+function poll(){
+  var api = server();
+  if (!api || saving || hasPending() || ui.sheet) return;
+  api.withSuccessHandler(function(b){ if (!b) return; ui.offline = false; state = b; render(); })
+     .withFailureHandler(function(){ ui.offline = true; setStatus("idle"); })
+     .getBoard();
+}
+
+function adopt(b){ if (b){ state = b; ui.offline = false; } render(); }
+function oops(err){ ui.offline = true; ui.err = (err && err.message) || ""; render(); }
+function failJoin(err){ ui.err = (err && err.message) || "That did not work. Try again."; render(); }
+function wiped(){
+  state = null; ui.sheet = null; pendingDays = {}; TOKEN = ""; ME = "";
+  drop("localStorage", K_TOK); drop("localStorage", K_PID);
+  render();
+}
+
+function touch(el, m, iso, i){
+  var on = habDone(i, valAt(m, iso, i));
+  el.classList.toggle("done", on);
+  el.setAttribute("aria-pressed", on ? "true" : "false");
+  var tail = el.lastElementChild;
+  if (tail) tail.outerHTML = HABITS[i].max ? pipsHTML(valAt(m, iso, i), HABITS[i].max) : streakChip(m, i);
+  var b = document.querySelector(".board");
+  if (b) b.outerHTML = header(m);
+  var strip = document.querySelector(".strip");
+  if (strip){
+    var x = strip.scrollLeft;
+    strip.outerHTML = stripHTML(m);
+    var fresh = document.querySelector(".strip");
+    if (fresh) fresh.scrollLeft = x;
+  }
+}
+
+/* ================= drawing ================= */
+var TICK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 12.4 9.6 17.5 19.5 6.6"/></svg>';
+
+function fill(f){ return f <= 0 ? "" : "background:rgba(var(--acc-rgb)," + (0.18 + f * 0.82).toFixed(2) + ")"; }
+
+function trackHTML(m){
+  var t = todayNum(), h = "";
+  for (var d = 1; d <= LEN; d++){
+    var f = scoreOf(logAt(m, dateOf(d))) / N;
+    h += '<i class="cell' + (d > t ? " fut" : "") + (d === t ? " now" : "") + '" style="' + fill(f) + '"></i>';
+  }
+  return '<div class="track">' + h + "</div>";
+}
+
+function header(m){
+  var sel = ui.date || todayISO();
+  var t = todayNum(), dn = dayNum(sel);
+  var sc = scoreOf(logAt(m, sel));
+  var big = t < 1 ? "00" : pad(clamp(dn, 0, LEN));
+  var meta = t < 1
+    ? '<div class="lbl">Starts ' + esc(fmtDay(state.start)) + "</div>"
+    : '<b>' + sc + "<s>/" + N + "</s></b><div class=\"lbl\">" + esc(fmtDay(sel)) + "</div>";
+  return '<header class="board"><div class="board-in">'
+    + '<div class="board-top">' + backLink() + '<div class="board-team">' + esc(state.team) + "</div>" + statusPill() + "</div>"
+    + '<div class="daybar"><div class="num daybig">' + big + '</div><div class="dayof">/ ' + LEN + "</div>"
+    + '<div class="daymeta">' + meta + "</div></div>"
+    + trackHTML(m) + "</div></header>";
+}
+
+function stripHTML(m){
+  var t = clamp(todayNum(), 0, LEN);
+  if (t < 1) return "";
+  var sel = ui.date || todayISO(), from = Math.max(1, t - 9), h = "";
+  for (var d = from; d <= t; d++){
+    var iso = dateOf(d), f = scoreOf(logAt(m, iso)) / N;
+    h += '<button class="dayb' + (iso === sel ? " sel" : "") + '" data-a="pickday" data-d="' + iso + '">'
+      + '<span class="dw">' + weekLetter(iso) + '</span>'
+      + '<span class="dd">' + parseISO(iso).getDate() + "</span>"
+      + '<span class="dq"><i style="width:' + Math.round(f * 100) + '%"></i></span></button>';
+  }
+  return '<div class="strip">' + h + "</div>";
+}
+
+function todayView(m){
+  var sel = ui.date || todayISO();
+  var t = todayNum(), dn = dayNum(sel);
+  var editable = !ui.readOnly && !ui.noSync && dn >= 1 && dn <= LEN && parseISO(sel) <= parseISO(todayISO());
+  var h = stripHTML(m);
+
+  if (t < 1){
+    h += '<div class="sect"><div class="note"><div>The board opens on <b>' + esc(fmtDay(state.start))
+      + "</b>. Add yourself now, then check in from day one.</div></div></div>";
+  } else if (t > LEN){
+    h += '<div class="sect"><div class="note"><div><b>All 75 days are done.</b> The board stays here as the record — '
+      + "final standings are on the Team tab.</div></div></div>";
+  }
+
+  h += '<div class="sect"><div class="sect-h"><h2>' + (dn === t ? "Today" : esc(fmtDay(sel))) + "</h2>"
+    + '<span class="lbl">' + (editable ? "Tap to log" : "Locked") + "</span></div>";
+  h += '<div class="card habits">';
+  for (var i = 0; i < N; i++){
+    var v = valAt(m, sel, i), done = habDone(i, v), H = HABITS[i];
+    var spec = H.k === "protein" ? proteinSpec(m) : H.s;
+    h += '<button class="hrow' + (done ? " done" : "") + '" data-a="toggle" data-i="' + i + '" data-d="' + sel + '"'
+      + ' aria-pressed="' + (done ? "true" : "false") + '"' + (editable ? "" : " disabled") + ">"
+      + '<span class="hbox">' + TICK + "</span>"
+      + '<span class="hbody"><span class="hname">' + esc(H.n) + "</span>"
+      + '<span class="hspec">' + esc(spec) + "</span></span>"
+      + (H.max ? pipsHTML(v, H.max) : streakChip(m, i))
+      + "</button>";
+  }
+  h += "</div>";
+
+  if (!m.kg){
+    h += '<div class="sect"><div class="note"><div>Add your body weight and the protein row shows your own gram target.</div>'
+      + '<button class="btn ghost sm" data-a="sheet" data-s="settings">Add</button></div></div>';
+  }
+  if (ui.showLink || ui.hint){
+    h += '<div class="sect"><div class="note"><div><b>Save your own link.</b> '
+      + "It signs you in every time \u2014 bookmark it, or use <b>Add to Home Screen</b> so the board "
+      + "opens like an app. Without it you will be asked to join again."
+      + '<p class="mono" style="font-size:11px;word-break:break-all;margin:8px 0 0">' + esc(myLink()) + "</p>"
+      + "</div><button data-a=\"hint\" aria-label=\"Dismiss\">\u00d7</button></div></div>";
+  }
+  return h;
+}
+
+function streakChip(m, i){
+  var n = habitStreak(m, i);
+  if (n < 2) return '<span class="hidx"></span>';
+  return '<span class="hidx mono' + (n >= 7 ? " hot" : "") + '">' + n + "d</span>";
+}
+function pipsHTML(v, max){
+  var h = '<span class="pips">';
+  for (var i = 0; i < max; i++) h += '<i class="pip' + (i < v ? " on" : "") + '"></i>';
+  return h + "</span>";
+}
+
+function grid75(m){
+  var t = todayNum(), h = "";
+  for (var d = 1; d <= LEN; d++){
+    var iso = dateOf(d), sc = scoreOf(logAt(m, iso)), f = sc / N;
+    h += '<div class="gcell' + (d > t ? " fut" : "") + (d === t ? " now" : "") + (f >= 0.45 ? " full" : "")
+      + '" style="' + fill(f) + '" title="Day ' + d + " · " + sc + "/" + N + '">' + d + "</div>";
+  }
+  return '<div class="card"><div class="grid75">' + h + "</div></div>";
+}
+
+function meView(m, mine){
+  var st = statsFor(m);
+  var worst = -1, worstV = Infinity;
+  if (st.days >= 3){
+    for (var i = 0; i < N; i++) if (st.per[i] < worstV){ worstV = st.per[i]; worst = i; }
+    if (worstV >= st.days) worst = -1;
+  }
+  var h = '<div class="sect"><div class="sect-h"><h2>' + (mine ? "Your run" : "Their run") + "</h2>"
+    + '<span class="lbl">' + st.days + " of " + LEN + " elapsed</span></div>"
+    + '<div class="card stats">'
+    + '<div class="stat"><div class="v">' + st.streak + '</div><div class="lbl">Streak</div></div>'
+    + '<div class="stat"><div class="v">' + st.perfect + '<s>/' + st.days + '</s></div><div class="lbl">Perfect</div></div>'
+    + '<div class="stat"><div class="v">' + st.pct + '<s>%</s></div><div class="lbl">All boxes</div></div>'
+    + "</div></div>";
+
+  h += '<div class="sect"><div class="sect-h"><h2>Every day</h2><span class="lbl">Darker = more boxes</span></div>' + grid75(m) + "</div>";
+
+  h += '<div class="sect"><div class="sect-h"><h2>By habit</h2><span class="lbl">Days completed</span></div><div class="card bars">';
+  for (var j = 0; j < N; j++){
+    var p = st.days ? st.per[j] / st.days : 0;
+    h += '<div class="bar' + (j === worst ? " weak" : "") + '"><span class="bn">' + esc(HABITS[j].n) + "</span>"
+      + '<span class="bt"><i style="width:' + Math.round(p * 100) + '%"></i></span>'
+      + '<span class="bv">' + st.per[j] + "/" + st.days + "</span></div>";
+  }
+  h += "</div>";
+  if (worst > -1) h += '<p class="hint">Weakest link so far: <b>' + esc(HABITS[worst].n) + "</b>.</p>";
+  h += "</div>";
+
+  if (mine){
+    h += '<div class="sect"><button class="btn ghost" data-a="sheet" data-s="settings">Your details</button></div>';
+  }
+  return h;
+}
+
+function teamView(){
+  var today = todayISO();
+  var rows = state.members.map(function(m){ return { m: m, s: statsFor(m) }; });
+  rows.sort(function(a, b){
+    return (b.s.perfect - a.s.perfect) || (b.s.checks - a.s.checks) || a.m.name.localeCompare(b.m.name);
+  });
+  var t = todayNum();
+  var inToday = rows.filter(function(r){ return scoreOf(logAt(r.m, today)) > 0; }).length;
+  var myId = ME;
+
+  var h = "";
+  if (t >= 1 && t <= LEN){
+    h += '<div class="sect"><div class="note"><div><b>' + inToday + " of " + rows.length
+      + "</b> " + (rows.length === 1 ? "person has" : "have") + " logged something today.</div></div></div>";
+  }
+  h += '<div class="sect"><div class="sect-h"><h2>Standings</h2><span class="lbl">By perfect days</span></div><div class="card">';
+
+  rows.forEach(function(r, idx){
+    var m = r.m, s = r.s, dstr = logAt(m, today), dots = "";
+    for (var i = 0; i < N; i++) dots += '<i class="dot' + (habDone(i, +dstr.charAt(i) || 0) ? " on" : "") + '"></i>';
+    var mini = "";
+    for (var d = 1; d <= LEN; d++){
+      var f = scoreOf(logAt(m, dateOf(d))) / N;
+      mini += '<i class="' + (d > t ? "fut" : "") + '" style="' + fill(f) + '"></i>';
+    }
+    h += '<button class="mrow" data-a="member" data-m="' + esc(m.id) + '">'
+      + '<span class="rank mono">' + pad(idx + 1) + "</span>"
+      + '<span class="mbody"><span class="mtop"><span class="mname">' + esc(m.name) + "</span>"
+      + (m.id === myId ? '<span class="you">you</span>' : "")
+      + (m.admin ? '<span class="you" style="border-color:var(--line);color:var(--dim)">admin</span>' : "")
+      + '<span class="mstat">' + s.perfect + " perfect</span></span>"
+      + '<span class="dots">' + dots + "</span>"
+      + '<span class="mini">' + mini + "</span>"
+      + '<span class="msub">' + scoreOf(dstr) + "/" + N + " today · " + s.streak
+      + " day streak · " + s.pct + "% all boxes</span>"
+      + "</span></button>";
+  });
+  h += "</div></div>";
+  h += '<p class="hint">Anyone at Freelancer who opens this link joins themselves. Send it around.</p>';
+  return h;
+}
+
+function tabbar(){
+  var T = [
+    ["today", "Today", '<path d="M3.2 6A2.8 2.8 0 0 1 6 3.2h12A2.8 2.8 0 0 1 20.8 6v12a2.8 2.8 0 0 1-2.8 2.8H6A2.8 2.8 0 0 1 3.2 18z"/><path d="M7.8 12.2l2.9 2.9 5.5-6"/>'],
+    ["me", "Me", '<rect x="3.2" y="3.2" width="7.4" height="7.4" rx="1.6"/><rect x="13.4" y="3.2" width="7.4" height="7.4" rx="1.6"/><rect x="3.2" y="13.4" width="7.4" height="7.4" rx="1.6"/><rect x="13.4" y="13.4" width="7.4" height="7.4" rx="1.6"/>'],
+    ["team", "Team", '<circle cx="9" cy="7.8" r="3.3"/><path d="M2.8 20c0-3.4 2.8-5.7 6.2-5.7s6.2 2.3 6.2 5.7"/><path d="M16.2 5.2a3.3 3.3 0 0 1 0 5.2"/><path d="M17.6 14.8c2.1.7 3.6 2.6 3.6 5.2"/>']
+  ];
+  var h = '<nav class="tabs"><div class="tabs-in">';
+  T.forEach(function(t){
+    h += '<button class="tab' + (ui.tab === t[0] ? " on" : "") + '" data-a="tab" data-t="' + t[0] + '"'
+      + (ui.tab === t[0] ? ' aria-current="page"' : "") + ">"
+      + '<svg class="ti" viewBox="0 0 24 24" aria-hidden="true">' + t[2] + "</svg>"
+      + '<span class="tl">' + t[1] + "</span></button>";
+  });
+  return h + "</div></nav>";
+}
+
+/* ================= onboarding + sheets ================= */
+function toKg(v, u){ var n = parseFloat(v); if (!isFinite(n) || n <= 0) return 0; return u === "lb" ? n * 0.45359237 : n; }
+function fromKg(kg, u){ return kg ? Math.round(u === "lb" ? kg / 0.45359237 : kg) : ""; }
+
+function handoffView(){
+  var h = ui.handoff;
+  return '<div class="center"><div class="in">'
+    + '<div class="lbl">Ready to hand over</div>'
+    + "<h1>" + esc(state.team) + " is set up</h1>"
+    + '<p class="lede">You\u2019re not on the board \u2014 send these three things to whoever runs it. '
+    + "They join with the join code, then enter the admin code once under Your details.</p>"
+    + '<div class="card" style="padding:16px;margin-bottom:16px">'
+    + '<div class="lbl">Link</div><p class="mono" style="font-size:13px;word-break:break-all;margin:4px 0 14px">' + esc(h.link) + "</p>"
+    + '<div class="lbl">Join code</div><p class="mono" style="font-size:17px;letter-spacing:.08em;margin:4px 0 14px">' + esc(h.code) + "</p>"
+    + '<div class="lbl">Admin code</div><p class="mono" style="font-size:17px;letter-spacing:.08em;margin:4px 0 0">' + esc(h.admin) + "</p>"
+    + "</div>"
+    + '<p class="hint">Nobody becomes an admin just by joining this board, so the admin code is the only way in. '
+    + "Keep a copy.</p>"
+    + '<button class="btn ghost" data-a="alsojoin" style="margin-top:16px">Actually, put me on it too</button>'
+    + "</div></div>";
+}
+
+function setupView(){
+  return '<div class="center"><div class="in">'
+    + backLink()
+    + '<div class="lbl">New board</div>'
+    + '<div class="num hero-num">75</div>'
+    + "<h1>Set up the board</h1>"
+    + '<p class="lede">One link for the whole team. Everyone checks off their own nine each day, '
+    + "and everyone can see how the rest are tracking.</p>"
+    + '<form data-f="setup">'
+    + '<div class="field"><label class="lbl" for="tn">Team name</label>'
+    + '<input id="tn" name="team" required maxlength="40" placeholder="e.g. The Enterprise crew" autocomplete="off"></div>'
+    + '<div class="field"><label class="lbl" for="sd">Day one</label>'
+    + '<input id="sd" name="start" type="date" required value="' + todayISO() + '"></div>'
+    + '<div class="field"><label class="lbl" for="jc0">Join code</label>'
+    + '<input id="jc0" name="code" required maxlength="40" autocomplete="off" autocapitalize="characters" placeholder="something you can say out loud"></div>'
+    + '<div class="field"><label class="lbl" for="ac0">Admin code</label>'
+    + '<input id="ac0" name="adminCode" required maxlength="40" autocomplete="off" autocapitalize="characters" placeholder="a different one, for whoever runs the board"></div>'
+    + '<label class="field" style="display:flex;gap:10px;align-items:flex-start;cursor:pointer">'
+    + '<input type="checkbox" name="handover" style="width:auto;margin-top:3px">'
+    + '<span><b style="font-size:14px">I\u2019m setting this up for someone else</b>'
+    + '<span class="hint" style="display:block;margin-top:2px">Leave me off the board. Whoever has the admin code runs it.</span>'
+    + "</span></label>"
+    + '<button class="btn" type="submit">Open the board</button></form>'
+    + '<p class="hint">Day 75 lands on <span id="endson" class="mono">' + esc(fmtDay(addDays(todayISO(), LEN - 1))) + "</span>.</p>"
+    + '<p class="hint">Anyone with the link can watch the board. The join code lets people add themselves and log; '
+    + 'the admin code lets someone edit the board and remove people. You\u2019ll be an admin automatically.</p>'
+    + "</div></div>";
+}
+
+function joinView(){
+  return '<div class="center"><div class="in">'
+    + '<div class="lbl">' + esc(state.team) + "</div>"
+    + "<h1>Join the board</h1>"
+    + '<p class="lede">Day ' + clamp(todayNum(), 0, LEN) + " of " + LEN + ". "
+    + (state.members.length ? state.members.length + " already going." : "You\u2019d be first.")
+    + " You\u2019ll need the join code from whoever set this up.</p>"
+    + (ui.err ? '<div class="note alert" style="margin-bottom:14px"><div>' + esc(ui.err) + "</div></div>" : "")
+    + '<form data-f="join">'
+    + '<div class="field"><label class="lbl" for="jc">Join code</label>'
+    + '<input id="jc" name="code" required autocomplete="off" autocapitalize="characters" value="' + esc(ui.presetCode || "") + '"></div>'
+    + personFields(null)
+    + '<button class="btn" type="submit" style="margin-top:8px">Join the board</button></form>'
+    + '<div class="sect"><div class="sect-h"><h2>Already on it?</h2></div>'
+    + '<form data-f="restore"><div class="field">'
+    + '<label class="lbl" for="rk">Paste your recovery code</label>'
+    + '<input id="rk" name="token" autocomplete="off" autocapitalize="characters" placeholder="XXXXX-XXXXX-XXXXX"></div>'
+    + '<button class="btn ghost" type="submit">Put me back on this device</button></form></div>'
+    + "</div></div>";
+}
+
+function personFields(m){
+  var u = (m && m.u) || "kg";
+  return '<div class="field"><label class="lbl" for="pn">Name</label>'
+    + '<input id="pn" name="name" required maxlength="32" autocomplete="name" value="' + esc(m ? m.name : "") + '"></div>'
+    + '<div class="two"><div class="field"><label class="lbl" for="pw">Body weight</label>'
+    + '<input id="pw" name="w" type="number" inputmode="decimal" min="20" max="400" step="0.5" placeholder="optional" value="' + fromKg(m && m.kg, u) + '"></div>'
+    + '<div class="field narrow"><label class="lbl" for="pu">Unit</label><select id="pu" name="u">'
+    + '<option value="kg"' + (u === "kg" ? " selected" : "") + ">kg</option>"
+    + '<option value="lb"' + (u === "lb" ? " selected" : "") + ">lb</option></select></div></div>"
+    + '<p class="hint">Used only to work out your protein target of 1–1.5 g per kg. Leave it blank and the row still ticks.</p>';
+}
+
+function inviteCard(){
+  var link = inviteLink();
+  if (!link) return "";
+  return '<div class="sect"><div class="sect-h"><h2>Invite your team</h2></div><div class="card" style="padding:14px">'
+    + '<p class="hint" style="margin-top:0">Send this one link. It carries the join code, so they just add their '
+    + "name and they are on the board.</p>"
+    + '<p class="mono" id="invite" style="font-size:12px;word-break:break-all;margin:0 0 12px;-webkit-user-select:all;user-select:all">'
+    + esc(link) + "</p>"
+    + '<button class="btn" data-a="share">Share the invite</button>'
+    + (ui.copied ? '<p class="hint" style="color:var(--acc-ink);margin-bottom:0">Copied.</p>' : "")
+    + "</div></div>";
+}
+
+function adminPanel(){
+  var rows = state.members.slice().sort(function(a,b){ return a.name.localeCompare(b.name); });
+  var h = '<div class="sect"><div class="sect-h"><h2>The team</h2><span class="lbl">' + rows.length + " on the board</span></div>"
+    + '<div class="card">';
+  rows.forEach(function(m){
+    var mine = m.id === ME;
+    h += '<div class="rowlink" style="display:block">'
+      + '<div style="display:flex;align-items:center;gap:10px">'
+      + '<span class="av">' + esc(initials(m.name)) + "</span>"
+      + '<span style="flex:1;min-width:0"><b>' + esc(m.name) + "</b>"
+      + (m.admin ? '<span class="you">admin</span>' : "") + (mine ? '<span class="lbl"> you</span>' : "")
+      + "</span></div>";
+    if (ui.confirmRemove === m.id){
+      h += '<div style="display:flex;gap:8px;margin-top:10px">'
+        + '<button class="btn danger-btn sm" data-a="rmyes" data-p="' + esc(m.id) + '">Remove ' + esc(m.name) + "</button>"
+        + '<button class="btn ghost sm" data-a="rmno">Keep</button></div>';
+    } else {
+      h += '<div style="display:flex;gap:8px;margin-top:10px">'
+        + '<button class="btn ghost sm" data-a="setadmin" data-p="' + esc(m.id) + '" data-on="'
+        + (m.admin ? "0" : "1") + '">' + (m.admin ? "Remove admin" : "Make admin") + "</button>"
+        + '<button class="btn ghost sm" data-a="rmask" data-p="' + esc(m.id) + '">Take off the board</button></div>';
+    }
+    h += "</div>";
+  });
+  return h + "</div></div>";
+}
+
+function sheetHTML(){
+  if (!ui.sheet) return "";
+  var s = ui.sheet, body, title;
+
+  if (s === "settings"){
+    var m = me();
+    title = "Your details";
+
+    var boardCard = '<div class="sect"><div class="sect-h"><h2>Board</h2></div><div class="card">'
+      + '<form data-f="board" style="padding:14px">'
+      + '<div class="field"><label class="lbl" for="bt">Team name</label>'
+      + '<input id="bt" name="team" required maxlength="40" value="' + esc(state.team) + '"></div>'
+      + '<div class="field"><label class="lbl" for="bs">Day one</label>'
+      + '<input id="bs" name="start" type="date" required value="' + esc(state.start) + '"></div>'
+      + '<div class="field"><label class="lbl" for="bc">Join code</label>'
+      + '<input id="bc" name="code" maxlength="40" autocomplete="off" autocapitalize="characters" placeholder="leave blank to let anyone join"></div>'
+      + '<div class="field"><label class="lbl" for="bac">Admin code</label>'
+      + '<input id="bac" name="adminCode" maxlength="40" autocomplete="off" autocapitalize="characters" placeholder="leave blank to keep it as it is"></div>'
+      + '<button class="btn ghost" type="submit">Update board</button>'
+      + '<p class="hint">Changing day one renumbers the days for everyone. Ticks stay on the dates they were made.</p>'
+      + "</form></div></div>";
+
+    var resetCard = '<div class="sect"><div class="sect-h"><h2>Start over</h2></div><div class="card">'
+      + '<form data-f="reset" style="padding:14px">'
+      + '<p class="hint" style="margin-top:0">This clears the board for the whole team, not just you. There is no undo.</p>'
+      + '<div class="field"><label class="lbl" for="rm">What to clear</label><select id="rm" name="mode">'
+      + '<option value="run">Every tick, and start again on a new day one</option>'
+      + '<option value="all">Everything, including who is on the board</option>'
+      + "</select></div>"
+      + '<div class="field"><label class="lbl" for="rs">New day one</label>'
+      + '<input id="rs" name="start" type="date" value="' + nextMonday() + '"></div>'
+      + '<div class="field"><label class="lbl" for="rc">Type RESET to confirm</label>'
+      + '<input id="rc" name="confirm" autocomplete="off" autocapitalize="characters" placeholder="RESET">'
+      + (ui.resetErr ? '<p class="hint" style="color:var(--miss)">Type RESET exactly, in capitals, to clear the board.</p>' : "")
+      + "</div>"
+      + '<button class="btn danger-btn" type="submit">Clear the board</button>'
+      + "</form></div></div>";
+
+    var claimCard = '<div class="sect"><div class="sect-h"><h2>Run this board</h2></div><div class="card">'
+      + '<form data-f="claimadmin" style="padding:14px">'
+      + '<p class="hint" style="margin-top:0">Admins can edit the board, remove people and start it over. '
+      + "If you should be one, enter the admin code. If this board was made before admin codes existed, "
+      + "leave it blank and press the button.</p>"
+      + (ui.err ? '<p class="hint" style="color:var(--miss)">' + esc(ui.err) + "</p>" : "")
+      + '<div class="field"><label class="lbl" for="ac">Admin code</label>'
+      + '<input id="ac" name="adminCode" autocomplete="off" autocapitalize="characters"></div>'
+      + '<button class="btn ghost" type="submit">Make me an admin</button>'
+      + "</form></div></div>";
+
+    var recoveryCard = '<div class="sect"><div class="sect-h"><h2>Your link</h2></div><div class="card" style="padding:14px">'
+      + '<p class="mono" style="font-size:15px;letter-spacing:.06em;word-break:break-all;margin:0 0 8px">' + esc(myLink()) + "</p>"
+      + '<p class="hint" style="margin:0 0 14px">Open the board with this and it always knows it is you. Bookmark it or add it to your home screen.</p>'
+      + '<div class="lbl">Recovery code</div>'
+      + '<p class="mono" style="font-size:15px;letter-spacing:.06em;word-break:break-all;margin:4px 0 8px">' + esc(TOKEN) + "</p>"
+      + '<p class="hint" style="margin:0">This phone is how the board knows you. Keep this code somewhere and you can '
+      + "put yourself back on a new phone, or if you clear your browser data. Do not share it \u2014 anyone with it can log as you.</p>"
+      + "</div></div>";
+
+    body = '<form data-f="profile">' + personFields(m)
+      + '<button class="btn" type="submit" style="margin-top:8px">Save</button></form>'
+      + (amAdmin() ? inviteCard() + adminPanel() + boardCard + resetCard : claimCard)
+      + recoveryCard;
+
+  } else if (s.indexOf("member:") === 0){
+    var mm = memberById(s.slice(7));
+    if (!mm){ ui.sheet = null; return ""; }
+    title = mm.name;
+    body = meView(mm, false);
+  } else return "";
+
+  return '<div class="sheet" role="dialog" aria-modal="true"><div class="sheet-in">'
+    + '<div class="sheet-h"><h2>' + esc(title) + "</h2>"
+    + '<button class="x" data-a="close" aria-label="Close">✕</button></div>'
+    + body + "</div></div>";
+}
+
+/* ================= render + events ================= */
+function render(){
+  var y = window.scrollY, root = document.getElementById("root"), html;
+  if (!state) html = setupView();
+  else if (ui.handoff) html = handoffView();
+  else {
+    var m = me();
+    if (!m) html = joinView();
+    else {
+      var body = ui.tab === "me" ? meView(m, true) : (ui.tab === "team" ? teamView() : todayView(m));
+      html = header(m) + '<main class="app"><div class="wrap">' + body + "</div></main>" + tabbar();
+      if (ui.offline) html = banner() + html;
+    }
+  }
+  root.innerHTML = html + sheetHTML();
+  var strip = root.querySelector(".strip");
+  if (strip) strip.scrollLeft = strip.scrollWidth;
+  if (!ui.sheet) window.scrollTo(0, y);
+}
+
+function banner(){
+  return '<div class="wrap" style="padding-top:14px"><div class="note alert"><div>'
+    + "Can’t reach the board right now. Your ticks are held on this phone and go up as soon as it reconnects."
+    + "</div></div></div>";
+}
+
+document.addEventListener("click", function(e){
+  var el = e.target && e.target.closest ? e.target.closest("[data-a]") : null;
+  if (!el) return;
+  var a = el.getAttribute("data-a");
+
+  if (a === "tab"){ ui.tab = el.getAttribute("data-t"); put("sessionStorage", K_TAB, ui.tab); render(); }
+  else if (a === "pickday"){ ui.date = el.getAttribute("data-d"); put("sessionStorage", K_DATE, ui.date); render(); }
+  else if (a === "toggle"){
+    var m = me(); if (!m) return;
+    var i = +el.getAttribute("data-i"), d = el.getAttribute("data-d");
+    var max = HABITS[i].max || 1, v = valAt(m, d, i), nv = v + 1 > max ? 0 : v + 1;
+    setVal(m, d, i, nv);
+    pendingDays[d] = logAt(m, d);
+    schedule();
+    touch(el, m, d, i);
+  }
+  else if (a === "hint"){ ui.hint = false; ui.showLink = false; put("localStorage", K_HINT, "1"); render(); }
+  else if (a === "sheet"){ ui.sheet = el.getAttribute("data-s"); render(); }
+  else if (a === "member"){ ui.sheet = "member:" + el.getAttribute("data-m"); render(); }
+  else if (a === "share"){
+    var link = inviteLink();
+    var done = function(){ ui.copied = true; render(); setTimeout(function(){ ui.copied = false; render(); }, 2500); };
+    if (navigator.share){ navigator.share({ title: "Join the 75 day challenge", url: link }).then(function(){}, function(){}); }
+    else if (navigator.clipboard && navigator.clipboard.writeText){ navigator.clipboard.writeText(link).then(done, done); }
+    else done();
+  }
+  else if (a === "alsojoin"){ ui.handoff = null; render(); }
+  else if (a === "close"){ ui.sheet = null; ui.confirmRemove = null; ui.err = ""; render(); }
+  else if (a === "rmask"){ ui.confirmRemove = el.getAttribute("data-p"); render(); }
+  else if (a === "rmno"){ ui.confirmRemove = null; render(); }
+  else if (a === "rmyes"){
+    var gone = el.getAttribute("data-p"), api1 = server();
+    ui.confirmRemove = null;
+    if (!api1){ ui.offline = true; render(); return; }
+    api1.withSuccessHandler(function(b){
+        /* taking yourself off means this device is no longer anyone */
+        if (gone === ME){ TOKEN = ""; ME = ""; drop("localStorage", K_TOK); drop("localStorage", K_PID); ui.sheet = null; }
+        adopt(b);
+      })
+      .withFailureHandler(oops)
+      .removeMember(TOKEN, gone);
+    render();
+  }
+  else if (a === "setadmin"){
+    var who = el.getAttribute("data-p"), on = el.getAttribute("data-on") === "1", api2 = server();
+    if (!api2){ ui.offline = true; render(); return; }
+    api2.withSuccessHandler(adopt).withFailureHandler(oops).setAdmin(TOKEN, who, on);
+  }
+});
+
+document.addEventListener("keydown", function(e){
+  if (e.key === "Escape" && ui.sheet){ ui.sheet = null; render(); }
+});
+
+document.addEventListener("submit", function(e){
+  var f = e.target;
+  if (!f || !f.getAttribute) return;
+  var kind = f.getAttribute("data-f");
+  if (!kind) return;
+  e.preventDefault();
+  var F = f.elements, api = server();
+
+  if (kind === "setup"){
+    var meta = { team: F.team.value.trim() || "The team", start: F.start.value || todayISO(),
+                 code: F.code.value.trim().toUpperCase(), adminCode: F.adminCode.value.trim().toUpperCase() };
+    meta.handover = !!(F.handover && F.handover.checked);
+    ui.presetCode = meta.handover ? "" : meta.code;
+    if (!api){ ui.offline = true; render(); return; }
+    api.withSuccessHandler(function(b){
+        if (meta.handover){
+          ui.handoff = { link: BOOT.phone || location.href, code: meta.code, admin: meta.adminCode };
+        }
+        adopt(b);
+      })
+      .withFailureHandler(oops)
+      .setupBoard(meta);
+  }
+  else if (kind === "join"){
+    var nm = F.name.value.trim();
+    if (!nm) return;
+    ui.err = "";
+    if (!api){ ui.offline = true; render(); return; }
+    api.withSuccessHandler(function(r){ remember(r); ui.presetCode = ""; adopt(r.board); })
+       .withFailureHandler(failJoin)
+       .join({ code: F.code.value, name: nm, kg: toKg(F.w.value, F.u.value), u: F.u.value });
+  }
+  else if (kind === "restore"){
+    var tk = String(F.token.value || "").trim().toUpperCase();
+    if (!tk) return;
+    ui.err = "";
+    if (!api){ ui.offline = true; render(); return; }
+    api.withSuccessHandler(function(r){ remember(r); adopt(r.board); })
+       .withFailureHandler(failJoin)
+       .restore(tk);
+  }
+  else if (kind === "profile"){
+    var u = F.u.value, nm2 = F.name.value.trim();
+    if (!nm2) return;
+    var prof = { name: nm2, kg: toKg(F.w.value, u), u: u };
+    var mine = me();
+    if (mine){ mine.name = prof.name; mine.kg = prof.kg; mine.u = prof.u; }
+    ui.sheet = null;
+    render();
+    if (api) api.withSuccessHandler(adopt).withFailureHandler(oops).saveProfile(TOKEN, prof);
+  }
+  else if (kind === "reset"){
+    if (String(F.confirm.value || "").trim().toUpperCase() !== "RESET"){ ui.resetErr = true; render(); return; }
+    ui.resetErr = false;
+    if (!api){ ui.offline = true; render(); return; }
+    if (F.mode.value === "all"){
+      api.withSuccessHandler(wiped).withFailureHandler(oops).wipeBoard(TOKEN);
+    } else {
+      var day1 = F.start.value || state.start;
+      state.members.forEach(function(x){ x.log = {}; });
+      state.start = day1;
+      pendingDays = {};
+      ui.sheet = null;
+      ui.date = null;
+      render();
+      api.withSuccessHandler(adopt).withFailureHandler(oops).resetRun(TOKEN, { start: day1 });
+    }
+  }
+  else if (kind === "claimadmin"){
+    ui.err = "";
+    if (!api){ ui.offline = true; render(); return; }
+    api.withSuccessHandler(function(b){ ui.err = ""; adopt(b); })
+       .withFailureHandler(function(e){ ui.err = (e && e.message) || "That did not work."; render(); })
+       .claimAdmin(TOKEN, F.adminCode.value);
+  }
+  else if (kind === "board"){
+    var meta2 = { team: F.team.value.trim() || state.team, start: F.start.value || state.start,
+                  code: F.code.value.trim().toUpperCase(), adminCode: F.adminCode.value.trim().toUpperCase() };
+    state.team = meta2.team; state.start = meta2.start;
+    ui.sheet = null;
+    render();
+    if (api) api.withSuccessHandler(adopt).withFailureHandler(oops).saveMeta(TOKEN, meta2);
+  }
+});
+
+document.addEventListener("input", function(e){
+  if (e.target && e.target.name === "start" && e.target.form && e.target.form.getAttribute("data-f") === "setup"){
+    var out = document.getElementById("endson");
+    if (out && e.target.value) out.textContent = fmtDay(addDays(e.target.value, LEN - 1));
+  }
+});
+
+/* ================= go ================= */
+if (state && ui.date){
+  var t0 = clamp(todayNum(), 0, LEN), dn0 = dayNum(ui.date);
+  if (dn0 < 1 || dn0 > LEN || dn0 > t0) ui.date = null;
+}
+if (state && !ui.date && todayNum() > LEN) ui.date = dateOf(LEN);
+if (BOOT.presetCode) ui.presetCode = BOOT.presetCode;
+render();
+
+setInterval(poll, 45000);
+document.addEventListener("visibilitychange", function(){ if (!document.hidden) poll(); });
+window.addEventListener("focus", poll);
+})();
+</script>

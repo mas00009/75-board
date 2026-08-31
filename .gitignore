@@ -1,0 +1,5 @@
+.clasp.json
+node_modules/
+rig.log
+codex-image-gen-output/
+.codex-image-gen-tmp/

@@ -1,0 +1,364 @@
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..125,400..900&family=IBM+Plex+Mono:wght@400;500;600&family=Public+Sans:wght@400;500;600;700&display=swap">
+<style id="wall-css">
+:root{
+  --bg:#E8EBE5; --surf:#F6F8F3; --sunk:#DADFD7; --ink:#13201D; --mid:#4E5C57; --dim:#7A8781;
+  --line:#C6CEC5; --line-soft:#D6DCD4;
+  --acc:#DB971F; --acc-rgb:219,151,31; --acc-ink:#8A5A08; --acc-on:#20180A;
+  --miss:#A9452B; --miss-rgb:169,69,43;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#08110F; --surf:#14211E; --sunk:#22302C; --ink:#E5ECE7; --mid:#9BAAA4; --dim:#7E8C86;
+    --line:#2C3B36; --line-soft:#2A3833;
+    --acc:#EFB247; --acc-rgb:239,178,71; --acc-ink:#F0BA5D; --acc-on:#171104;
+    --miss:#D4674A; --miss-rgb:212,103,74;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#08110F; --surf:#14211E; --sunk:#22302C; --ink:#E5ECE7; --mid:#9BAAA4; --dim:#7E8C86;
+  --line:#2C3B36; --line-soft:#2A3833;
+  --acc:#EFB247; --acc-rgb:239,178,71; --acc-ink:#F0BA5D; --acc-on:#171104;
+  --miss:#D4674A; --miss-rgb:212,103,74;
+}
+*{box-sizing:border-box}
+html,body{height:100%}
+#wall{height:100%}
+body{
+  margin:0; background:var(--bg); color:var(--ink); overflow:hidden;
+  font-family:"Public Sans",-apple-system,BlinkMacSystemFont,sans-serif;
+  -webkit-font-smoothing:antialiased;
+}
+a{color:inherit}
+.mono{font-family:"IBM Plex Mono",ui-monospace,Menlo,monospace;font-variant-numeric:tabular-nums}
+.lbl{font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:clamp(9px,.62vw,12px);font-weight:500;letter-spacing:.16em;text-transform:uppercase;color:var(--dim)}
+.num{font-family:"Archivo",sans-serif;font-variation-settings:"wdth" 118,"wght" 800;font-variant-numeric:tabular-nums;line-height:.88;letter-spacing:-.015em}
+h2{font-family:"Archivo",sans-serif;font-variation-settings:"wdth" 100,"wght" 700;font-size:clamp(12px,.85vw,16px);margin:0;letter-spacing:.01em}
+
+/* ---------- frame ---------- */
+.wall{height:100%;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);gap:clamp(10px,.9vw,18px);padding:clamp(12px,1.1vw,22px)}
+.grid{display:grid;grid-template-columns:minmax(0,47fr) minmax(0,53fr);grid-template-rows:minmax(0,1fr) auto;gap:clamp(10px,.9vw,18px);min-height:0}
+.panel{background:var(--surf);border:1px solid var(--line);border-radius:12px;display:flex;flex-direction:column;min-height:0;overflow:hidden}
+.panel-h{display:flex;align-items:baseline;gap:12px;padding:clamp(11px,.85vw,17px) clamp(13px,1vw,20px) clamp(8px,.6vw,12px);flex:none}
+.panel-h .lbl{margin-left:auto}
+.panel-b{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;padding:0 clamp(13px,1vw,20px) clamp(11px,.85vw,17px);display:flex;flex-direction:column;justify-content:safe center}
+.panel-b::-webkit-scrollbar{width:6px}
+.panel-b::-webkit-scrollbar-thumb{background:var(--line);border-radius:3px}
+.wide{grid-column:1 / -1}
+
+/* ---------- header ---------- */
+.top{display:flex;align-items:center;gap:clamp(14px,1.7vw,38px);min-width:0;background:var(--surf);border:1px solid var(--line);border-radius:12px;padding:clamp(12px,1vw,20px) clamp(14px,1.2vw,24px)}
+.brand{flex:none;min-width:0;max-width:26vw}
+.brand .team{font-family:"IBM Plex Mono",monospace;font-size:clamp(10px,.68vw,13px);font-weight:600;letter-spacing:.2em;text-transform:uppercase;color:var(--mid);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dayline{display:flex;align-items:baseline;gap:9px;margin-top:4px}
+.dayline .num{font-size:clamp(34px,3.5vw,66px)}
+.dayline .of{font-family:"Archivo",sans-serif;font-variation-settings:"wdth" 110,"wght" 600;font-size:clamp(13px,1.05vw,21px);color:var(--dim)}
+.trackwrap{flex:1;min-width:0;padding-right:clamp(8px,1vw,24px)}
+.track{display:grid;grid-template-columns:repeat(75,minmax(0,1fr));gap:clamp(1px,.12vw,3px)}
+.track i{height:clamp(12px,1.7vh,22px);border-radius:1.5px;background:var(--sunk)}
+.track i.fut{opacity:.5}
+.track i.now{box-shadow:inset 0 0 0 2px var(--ink)}
+.trackfoot{display:flex;justify-content:space-between;margin-top:7px}
+.kpis{flex:none;display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:clamp(10px,1.15vw,26px)}
+.kpi{text-align:right}
+.kpi .v{font-family:"Archivo",sans-serif;font-variation-settings:"wdth" 115,"wght" 800;font-size:clamp(20px,1.85vw,36px);font-variant-numeric:tabular-nums;line-height:1;display:block}
+.kpi .v s{text-decoration:none;font-size:.45em;font-variation-settings:"wdth" 100,"wght" 600;color:var(--dim)}
+.kpi .lbl{margin-top:6px;display:block}
+.kpi.warn .v{color:var(--miss)}
+.live{flex:none;display:flex;align-items:center;gap:7px}
+.dot{width:7px;height:7px;border-radius:50%;background:var(--acc);animation:pulse 2.4s ease-in-out infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.28}}
+
+/* ---------- today matrix ---------- */
+.mx{width:100%;border-collapse:collapse}
+.mx th{padding:0 0 9px;text-align:center;font-family:"IBM Plex Mono",monospace;font-size:clamp(8px,.55vw,11px);font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--dim);white-space:nowrap}
+.mx th.who{text-align:left}
+.mx td{height:var(--row,52px);padding:2px 0;border-top:1px solid var(--line-soft)}
+.mx tr:first-child td{border-top:0}
+.mx .who{width:38%;padding-right:12px;font-weight:600;font-size:clamp(11px,.82vw,16px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:0}
+.mx .who .me{color:var(--acc-ink)}
+.mx .cel{text-align:center}
+.mx .box{display:inline-block;width:clamp(13px,1.25vw,26px);height:clamp(13px,1.25vw,26px);border-radius:4px;background:var(--sunk);position:relative;vertical-align:middle}
+.mx .box.on{background:var(--acc)}
+.mx .box.part{background:linear-gradient(to top,var(--acc) var(--f),var(--sunk) var(--f))}
+.mx .tot{text-align:right;width:52px;font-family:"IBM Plex Mono",monospace;font-size:clamp(10px,.72vw,14px);font-variant-numeric:tabular-nums;color:var(--mid)}
+.mx tr.done .tot{color:var(--acc-ink);font-weight:600}
+.mx tr.zero .who{color:var(--dim)}
+.mx tr.zero .tot{color:var(--miss)}
+
+/* ---------- standings ---------- */
+.run{display:flex;flex-direction:column}
+.runrow{display:flex;align-items:center;gap:clamp(8px,.75vw,15px);height:var(--row,52px);flex:none;border-top:1px solid var(--line-soft)}
+.runrow:first-child{border-top:0}
+.rk{flex:none;width:22px;font-family:"IBM Plex Mono",monospace;font-size:clamp(10px,.68vw,13px);font-weight:600;color:var(--dim)}
+.nm{flex:none;width:clamp(110px,10vw,190px);font-weight:600;font-size:clamp(11px,.82vw,16px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nm .me{color:var(--acc-ink)}
+.mini{flex:1;min-width:0;display:grid;grid-template-columns:repeat(75,minmax(0,1fr));gap:1px;height:clamp(15px,1.3vw,26px)}
+.mini i{border-radius:1px;background:var(--sunk)}
+.mini i.fut{opacity:.45}
+.mini i.now{box-shadow:inset 0 0 0 1px var(--mid)}
+.st{flex:none;display:grid;grid-template-columns:2.4em auto;gap:.4em;align-items:baseline;font-family:"IBM Plex Mono",monospace;font-size:clamp(10px,.7vw,14px);font-variant-numeric:tabular-nums;color:var(--mid);width:clamp(58px,5vw,94px)}
+.st b{font-family:"Archivo",sans-serif;font-variation-settings:"wdth" 112,"wght" 700;font-size:1.25em;color:var(--ink);text-align:right}
+.st.fire b{color:var(--acc-ink)}
+
+/* ---------- habit bars ---------- */
+.bars{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:clamp(6px,.55vw,12px) clamp(12px,1.1vw,24px)}
+.bar .bt{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
+.bar .bn{font-size:clamp(10px,.74vw,14px);font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bar .bv{font-family:"IBM Plex Mono",monospace;font-size:clamp(9px,.64vw,12px);font-variant-numeric:tabular-nums;color:var(--dim);flex:none}
+.bar .tr{height:clamp(5px,.42vw,9px);border-radius:5px;background:var(--sunk);margin-top:5px;overflow:hidden}
+.bar .tr i{display:block;height:100%;background:var(--acc);border-radius:5px}
+.bar.weak .bn{color:var(--miss)}
+.bar.weak .tr i{background:var(--miss)}
+
+/* ---------- empty ---------- */
+.empty{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:14px;padding:40px}
+.empty .num{font-size:clamp(48px,6vw,110px);color:var(--acc-ink)}
+.empty p{max-width:46ch;color:var(--mid);font-size:clamp(13px,.95vw,18px);margin:0;line-height:1.5}
+.empty a{color:var(--acc-ink);font-weight:600}
+.foot{font-family:"IBM Plex Mono",monospace;font-size:clamp(9px,.6vw,12px);letter-spacing:.1em;text-transform:uppercase;color:var(--dim);text-decoration:none}
+.foot:hover{color:var(--acc-ink)}
+@media (prefers-reduced-motion: reduce){.dot{animation:none}}
+@media (max-width:1400px){ .bars{grid-template-columns:repeat(5,minmax(0,1fr))} }
+@media (max-width:1080px){
+  body{overflow:auto}
+  .wall{height:auto}
+  .grid{grid-template-columns:minmax(0,1fr)}
+  .tall{grid-row:auto}
+  .top{flex-wrap:wrap}
+  .bars{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .wide{grid-column:auto}
+}
+</style>
+<div id="wall"></div>
+<script type="application/json" id="wall-state"><?!= payload ?></script>
+<script id="wall-js">
+(function(){
+"use strict";
+
+var LEN = 75;
+var HABITS = [
+  {n:"Exercise",         t:"Exer",  max:1},
+  {n:"Water",            t:"Water", max:3},
+  {n:"Protein",          t:"Prot",  max:1},
+  {n:"Read",             t:"Read",  max:1},
+  {n:"Journal",          t:"Jrnl",  max:1},
+  {n:"No alcohol",       t:"Dry",   max:1},
+  {n:"No sugar or junk", t:"Clean", max:1},
+  {n:"Steps",            t:"Steps", max:1},
+  {n:"Fast 16:8",        t:"Fast",  max:1}
+];
+var N = HABITS.length;
+var EMPTY = new Array(N + 1).join("0");
+
+var BOOT = {};
+try { BOOT = JSON.parse(document.getElementById("wall-state").textContent) || {}; } catch (e) { BOOT = {}; }
+/* The wall is read only and needs no identity of its own - it just picks out
+   whichever row belongs to the device looking at it, if that device has joined. */
+var ME = "";
+try { ME = window.localStorage.getItem("b75.pid") || ""; } catch (e) { ME = ""; }
+var PHONE = BOOT.phone || "";
+var state = BOOT.board || null;
+
+function esc(s){ return String(s == null ? "" : s).replace(/[&<>"']/g, function(c){
+  return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
+function pad(n){ return n < 10 ? "0" + n : "" + n; }
+function clamp(v,a,b){ return v < a ? a : (v > b ? b : v); }
+function pct(a,b){ return b ? Math.round(a / b * 100) : 0; }
+
+function isoOf(d){ return d.getFullYear() + "-" + pad(d.getMonth()+1) + "-" + pad(d.getDate()); }
+function todayISO(){ return isoOf(new Date()); }
+function parseISO(s){ var p = String(s).split("-"); return new Date(+p[0], +p[1]-1, +p[2], 12, 0, 0); }
+function addDays(s,n){ var d = parseISO(s); d.setDate(d.getDate()+n); return isoOf(d); }
+function dayNum(iso){ return Math.round((parseISO(iso) - parseISO(state.start)) / 86400000) + 1; }
+function dateOf(n){ return addDays(state.start, n-1); }
+function todayNum(){ return dayNum(todayISO()); }
+function elapsed(){ return clamp(todayNum(), 0, LEN); }
+function fmtDay(iso){
+  var d = parseISO(iso);
+  var W = ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
+  var M = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+  return W[d.getDay()] + " " + d.getDate() + " " + M[d.getMonth()];
+}
+
+function logAt(m,iso){ return (m && m.log && m.log[iso]) || EMPTY; }
+function valAt(m,iso,i){ return +logAt(m,iso).charAt(i) || 0; }
+function habDone(i,v){ return v >= HABITS[i].max; }
+function scoreOf(str){ var c=0; for (var i=0;i<N;i++) if (habDone(i, +str.charAt(i)||0)) c++; return c; }
+
+function statsFor(m){
+  var e = elapsed(), perfect = 0, checks = 0;
+  var per = []; for (var i=0;i<N;i++) per.push(0);
+  for (var d=1; d<=e; d++){
+    var s = logAt(m, dateOf(d)), sc = scoreOf(s);
+    if (sc === N) perfect++;
+    checks += sc;
+    for (var j=0;j<N;j++) if (habDone(j, +s.charAt(j)||0)) per[j]++;
+  }
+  return { days:e, perfect:perfect, checks:checks, per:per, pct:pct(checks, e*N), streak:streakFor(m) };
+}
+function streakFor(m){
+  var d = clamp(todayNum(), 0, LEN);
+  if (d < 1) return 0;
+  if (scoreOf(logAt(m, dateOf(d))) < N) d--;
+  var n = 0;
+  while (d >= 1 && scoreOf(logAt(m, dateOf(d))) === N){ n++; d--; }
+  return n;
+}
+function fill(f){ return f <= 0 ? "" : "background:rgba(var(--acc-rgb)," + (0.18 + f*0.82).toFixed(2) + ")"; }
+
+/* ---------------- views ---------------- */
+function empty(msg){
+  return '<div class="empty"><div class="num">75</div><h2 style="font-size:clamp(18px,1.6vw,30px)">'
+    + esc(msg.title) + "</h2><p>" + msg.body + "</p>"
+    + (PHONE ? '<a class="foot" href="' + esc(PHONE) + '" target="_top">Open the board ↗</a>' : "") + "</div>";
+}
+
+function render(){
+  var host = document.getElementById("wall");
+  if (!state){
+    host.innerHTML = empty({ title:"No board yet", body:'Nobody has started the challenge. Open <a href="' + esc(PHONE) + '" target="_top">The 75 Board</a> on your phone to set the team name and day one, and this wall fills itself in.' });
+    return;
+  }
+  if (!state.members.length){
+    host.innerHTML = empty({ title:esc(state.team), body:'The board exists but nobody has joined yet. Send round <a href="' + esc(PHONE) + '" target="_top">The 75 Board</a> and everyone adds themselves.' });
+    return;
+  }
+
+  var today = todayISO(), t = todayNum(), e = elapsed();
+  var rows = state.members.map(function(m){ return { m:m, s:statsFor(m), now:scoreOf(logAt(m, today)) }; });
+
+  var teamChecks = 0, teamPerfect = 0, per = [];
+  for (var i=0;i<N;i++) per.push(0);
+  rows.forEach(function(r){
+    teamChecks += r.s.checks; teamPerfect += r.s.perfect;
+    for (var j=0;j<N;j++) per[j] += r.s.per[j];
+  });
+  var inToday = rows.filter(function(r){ return r.now > 0; }).length;
+  var doneToday = rows.filter(function(r){ return r.now === N; }).length;
+  var best = rows.reduce(function(a,b){ return b.s.streak > a.s.streak ? b : a; }, rows[0]);
+
+  /* Row rhythm: share the panel height between however many people are on the
+     board, floored so a big team stays readable (and scrolls) and capped so a
+     small team does not get comically tall rows. */
+  var avail = Math.max(220, (window.innerHeight || 800) - 272);
+  var row = clamp(Math.floor(avail / (rows.length + 1)), 34, 96);
+
+  host.innerHTML = '<div class="wall" style="--row:' + row + 'px">' + top(t, e, rows, teamPerfect, teamChecks, doneToday, inToday, best)
+    + '<div class="grid">'
+    + '<section class="panel"><div class="panel-h"><h2>Today</h2><span class="lbl">' + esc(fmtDay(today)) + "</span></div>"
+    + '<div class="panel-b">' + matrix(rows, today, t) + "</div></section>"
+    + '<section class="panel"><div class="panel-h"><h2>The run</h2><span class="lbl">Ranked by perfect days</span></div>'
+    + '<div class="panel-b run">' + standings(rows, t) + "</div></section>"
+    + '<section class="panel wide"><div class="panel-h"><h2>Across the team</h2><span class="lbl">Days completed of ' + (e * rows.length) + "</span></div>"
+    + '<div class="panel-b">' + habitBars(per, e * rows.length) + "</div></section>"
+    + "</div></div>";
+}
+
+function top(t, e, rows, teamPerfect, teamChecks, doneToday, inToday, best){
+  var big = t < 1 ? "00" : pad(clamp(t, 0, LEN));
+  var left = clamp(LEN - t, 0, LEN);
+  var track = "";
+  for (var d=1; d<=LEN; d++){
+    var iso = dateOf(d), sum = 0;
+    for (var i=0;i<rows.length;i++) sum += scoreOf(logAt(rows[i].m, iso));
+    track += '<i class="' + (d > t ? "fut" : "") + (d === t ? " now" : "") + '" style="'
+      + fill(sum / (rows.length * N)) + '"></i>';
+  }
+  var late = rows.length - inToday;
+  return '<header class="top">'
+    + '<div class="brand"><div class="team">' + esc(state.team) + " · 75 day challenge</div>"
+    + '<div class="dayline"><span class="num">' + big + '</span><span class="of">/ ' + LEN + "</span>"
+    + '<span class="lbl" style="margin-left:8px">' + (t < 1 ? "starts " + esc(fmtDay(state.start)) : (t > LEN ? "finished" : left + " days left")) + "</span></div></div>"
+    + '<div class="trackwrap"><div class="track">' + track + "</div>"
+    + '<div class="trackfoot"><span class="lbl">' + esc(fmtDay(state.start)) + "</span>"
+    + '<span class="lbl">Team fill, all ' + rows.length + " of you</span>"
+    + '<span class="lbl">' + esc(fmtDay(dateOf(LEN))) + "</span></div></div>"
+    + '<div class="kpis">'
+    + kpi(doneToday + '<s>/' + rows.length + "</s>", "Clean today")
+    + kpi(String(teamPerfect), "Perfect days")
+    + kpi(pct(teamChecks, e * rows.length * N) + "<s>%</s>", "All boxes")
+    + kpi(best.s.streak + '<s>d</s>', "Best streak")
+    + (late ? kpi(String(late), "Yet to log", true) : "")
+    + "</div>"
+    + '<div class="live"><span class="dot"></span><span class="lbl">Live</span></div>'
+    + "</header>";
+}
+function kpi(v, l, warn){
+  return '<div class="kpi' + (warn ? " warn" : "") + '"><span class="v">' + v + '</span><span class="lbl">' + l + "</span></div>";
+}
+
+function matrix(rows, today, t){
+  var list = rows.slice().sort(function(a,b){ return (b.now - a.now) || a.m.name.localeCompare(b.m.name); });
+  var h = '<table class="mx"><thead><tr><th class="who">Who</th>';
+  for (var i=0;i<N;i++) h += '<th title="' + esc(HABITS[i].n) + '">' + esc(HABITS[i].t) + "</th>";
+  h += '<th class="tot">Today</th></tr></thead><tbody>';
+  list.forEach(function(r){
+    var str = logAt(r.m, today);
+    h += '<tr class="' + (r.now === N ? "done" : (r.now === 0 ? "zero" : "")) + '">'
+      + '<td class="who"><span' + (r.m.id === ME ? ' class="me"' : "") + ">" + esc(r.m.name) + "</span></td>";
+    for (var i=0;i<N;i++){
+      var v = +str.charAt(i) || 0, mx = HABITS[i].max, on = habDone(i, v);
+      var cls = on ? "box on" : (v > 0 ? "box part" : "box");
+      var sty = (!on && v > 0) ? ' style="--f:' + Math.round(v / mx * 100) + '%"' : "";
+      h += '<td class="cel"><span class="' + cls + '"' + sty + ' title="' + esc(HABITS[i].n) + '"></span></td>';
+    }
+    h += '<td class="tot">' + r.now + "/" + N + "</td></tr>";
+  });
+  return h + "</tbody></table>"
+    + (t < 1 ? '<p class="lbl" style="margin-top:14px">Day one is ' + esc(fmtDay(state.start)) + "</p>" : "");
+}
+
+function standings(rows, t){
+  var list = rows.slice().sort(function(a,b){
+    return (b.s.perfect - a.s.perfect) || (b.s.checks - a.s.checks) || a.m.name.localeCompare(b.m.name);
+  });
+  var h = "";
+  list.forEach(function(r, idx){
+    var mini = "";
+    for (var d=1; d<=LEN; d++){
+      var f = scoreOf(logAt(r.m, dateOf(d))) / N;
+      mini += '<i class="' + (d > t ? "fut" : "") + (d === t ? " now" : "") + '" style="' + fill(f) + '"></i>';
+    }
+    h += '<div class="runrow"><span class="rk">' + pad(idx+1) + "</span>"
+      + '<span class="nm"' + (r.m.id === ME ? ' title="you"' : "") + "><span"
+      + (r.m.id === ME ? ' class="me"' : "") + ">" + esc(r.m.name) + "</span></span>"
+      + '<span class="mini">' + mini + "</span>"
+      + '<span class="st"><b>' + r.s.perfect + "</b> perfect</span>"
+      + '<span class="st' + (r.s.streak >= 5 ? " fire" : "") + '"><b>' + r.s.streak + "</b> streak</span>"
+      + '<span class="st"><b>' + r.s.pct + "</b><span>%</span></span></div>";
+  });
+  return h;
+}
+
+function habitBars(per, possible){
+  var order = [];
+  for (var i=0;i<N;i++) order.push(i);
+  order.sort(function(a,b){ return per[a] - per[b]; });
+  var worst = possible && per[order[0]] < possible ? order[0] : -1;
+  var h = '<div class="bars">';
+  order.forEach(function(i){
+    var p = possible ? per[i] / possible : 0;
+    h += '<div class="bar' + (i === worst ? " weak" : "") + '"><div class="bt">'
+      + '<span class="bn">' + esc(HABITS[i].n) + '</span><span class="bv">' + Math.round(p*100) + "%</span></div>"
+      + '<div class="tr"><i style="width:' + Math.round(p*100) + '%"></i></div></div>';
+  });
+  return h + "</div>";
+}
+
+/* ---------------- keep it fresh ---------------- */
+function poll(){
+  var api = (typeof google !== "undefined" && google.script && google.script.run) || null;
+  if (!api) return;
+  api.withSuccessHandler(function(b){ if (b){ state = b; render(); } })
+     .withFailureHandler(function(){})
+     .getBoard();
+}
+render();
+setInterval(poll, 60000);
+var rz = null;
+window.addEventListener("resize", function(){ clearTimeout(rz); rz = setTimeout(render, 180); });
+document.addEventListener("visibilitychange", function(){ if (!document.hidden) poll(); });
+})();
+</script>
